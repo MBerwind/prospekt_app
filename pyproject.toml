@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "prospekte-app"
+version = "0.1.0"
+description = ""
+authors = ["michel1001 <michel.berwind@web.de>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+torch = {version = "^2.5.1+cu121", source = "pytorch-cu121"}
+torchvision = {version = "^0.20.1+cu121", source = "pytorch-cu121"}
+numpy = "^2.2.0"
+pandas = "^2.3.2"
+scikit-learn = "^1.7.2"
+matplotlib = "^3.10.6"
+tqdm = "^4.67.1"
+pillow = "^11.3.0"
+loguru = "^0.7.3"
+opencv-python = "^4.12.0.88"
+aiohttp = "^3.12.15"
+fastapi = "^0.116.2"
+uvicorn = "^0.36.0"
+python-multipart = "^0.0.20"
+pdf2image = "^1.17.0"
+easyocr = "^1.7.2"
+pytesseract = "^0.3.13"
+
+
+[[tool.poetry.source]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+priority = "explicit"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
