@@ -1,33 +1,37 @@
-# extraction.py
 import re
+import logging
 
-# Liste von Wörtern, die nicht als Produktnamen taugen
+logger = logging.getLogger(__name__)
+
 STOPWORDS = {"Aktion", "Highlight", "Limited", "Edition", "XXL", "UVP", "Preis", "Stück", "Packung"}
+PRICE_PATTERN = re.compile(r"(\d+)[,.](\d{2})")
 
 def extract_products(words: list[dict[str, str]]) -> list[dict[str, object]]:
-    """
-    Durchsucht eine Liste von OCR-Wörtern, um Preis-Produkt-Paare zu finden.
-    Gibt eine Liste von Diktaten mit 'name' und 'price' zurück.
-    """
+    logger.info("Extracting products & prices...")
     products = []
-    price_pattern = re.compile(r"(\\d+)[,.](\\d{2})")  # erkennt z. B. 14,99 oder 6.99
     tokens = [w['text'] for w in words]
+    logger.debug(f"Token count: {len(tokens)}")
+
     for i, token in enumerate(tokens):
-        match = price_pattern.fullmatch(token.replace("€","").replace("*",""))
+        cleaned = token.replace("€", "").replace("*", "")
+        match = PRICE_PATTERN.fullmatch(cleaned)
         if match:
             price = float(match.group(1) + "." + match.group(2))
-            # nach links gehen, um den Produktnamen zu finden
+            logger.debug(f"Price detected: {token} -> {price}")
+            # collect product name left of price
             name_parts = []
             j = i - 1
             while j >= 0:
                 prev = tokens[j]
-                # stoppe bei nächstem Preis oder Stoppwort
-                if price_pattern.fullmatch(prev.replace("€","")) or prev in STOPWORDS:
+                if PRICE_PATTERN.fullmatch(prev.replace("€", "")) or prev in STOPWORDS:
                     break
-                # ans Ende der Liste anhängen (weil wir rückwärts laufen)
                 name_parts.insert(0, prev)
                 j -= 1
             name = " ".join(name_parts).strip()
             if name:
                 products.append({"name": name, "price": price})
+                logger.info(f"Matched product: '{name}' @ {price}")
+            else:
+                logger.warning(f"Price {price} found but no product name detected")
+    logger.info(f"Extracted {len(products)} products")
     return products
